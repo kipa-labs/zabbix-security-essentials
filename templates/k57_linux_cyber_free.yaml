@@ -1,0 +1,51 @@
+zabbix_export:
+  version: '6.4'
+  template_groups:
+    - uuid: 7df96b18c230490a9a0a9e2307226338
+      name: 'Kipa Labs / Cyber Security'
+  templates:
+    - uuid: c18fbb50c0f74e8fb2a32db4071dd12e
+      template: 'K57 Linux Security Essentials - Free'
+      name: 'K57 Linux Security Essentials - Free'
+      description: |
+        K-57 Security Essentials, free tier - Kipa Labs (https://kipalabs.com.br)
+        2 behavioural detections for any Linux distribution.
+        Full tier with 20 detections, IR playbooks and SOAR Light: kipalabs.com.br
+        Requires the companion collector k57_linux_checks.conf on the monitored host.
+      groups:
+        - name: 'Kipa Labs / Cyber Security'
+      macros:
+        - macro: '{$K57_SSH_FAIL_LIMIT}'
+          value: '10'
+          description: 'SSH authentication failures from a single IP within 5 minutes before alerting'
+      items:
+        - uuid: d1ebd1fcea824df996f1c87965179980
+          name: 'K57: SSH brute force (max failures per source IP, 5m)'
+          key: k57.linux.ssh.bruteforce
+          delay: 1m
+          value_type: UNSIGNED
+          tags:
+            - tag: mitre
+              value: T1110
+            - tag: kipa
+              value: k57-free
+          triggers:
+            - uuid: a54567d8ea5340aaa9d94e6fb4a4d6e5
+              expression: 'last(/K57 Linux Security Essentials - Free/k57.linux.ssh.bruteforce)>{$K57_SSH_FAIL_LIMIT}'
+              name: 'K57 [SSH]: Possible SSH brute force (> {$K57_SSH_FAIL_LIMIT} failures in 5m from one IP)'
+              priority: HIGH
+        - uuid: 138b34fa536a443b8793245c9127ed38
+          name: 'K57: Active reverse shell'
+          key: k57.linux.revshell
+          delay: 30s
+          value_type: UNSIGNED
+          tags:
+            - tag: mitre
+              value: T1059.004
+            - tag: kipa
+              value: k57-free
+          triggers:
+            - uuid: 665614281ce24e819ccd7475e1ff1287
+              expression: 'last(/K57 Linux Security Essentials - Free/k57.linux.revshell)>0'
+              name: 'K57 [CRITICAL]: Active reverse shell detected on host'
+              priority: DISASTER
