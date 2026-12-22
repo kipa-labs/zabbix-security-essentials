@@ -30,9 +30,15 @@ Tested on Zabbix 7.0 LTS and 8.0 LTS. The export is in 6.4 format, so it imports
 
 1. Copy `scripts/k57_linux_checks.conf` to `/etc/zabbix/zabbix_agent2.d/`
    (or `/etc/zabbix/zabbix_agentd.d/` for the classic agent).
-2. Restart the agent: `systemctl restart zabbix-agent2`
-3. Import `templates/k57_linux_cyber_free.yaml` in the frontend and link it to a host.
-4. Set `{$K57_SSH_FAIL_LIMIT}` to taste. The default is 10 failures from one IP in 5
+2. Check that your agent config includes that folder. Open
+   `/etc/zabbix/zabbix_agent2.conf` and look for an `Include` line. Distribution packages
+   usually ship `Include=/etc/zabbix/zabbix_agent2.d/*.conf`, which is what you want. Some
+   builds, the official container image among them, include only
+   `zabbix_agent2.d/plugins.d/*.conf`, and then both items come back as
+   `ZBX_NOTSUPPORTED: Unknown metric`. Add the line yourself if it is missing.
+3. Restart the agent: `systemctl restart zabbix-agent2`
+4. Import `templates/k57_linux_cyber_free.yaml` in the frontend and link it to a host.
+5. Set `{$K57_SSH_FAIL_LIMIT}` to taste. The default is 10 failures from one IP in 5
    minutes. An internet-facing host will want a higher number.
 
 The monitored host needs `bash`, `awk` and `ps`, plus read access to the systemd journal or
